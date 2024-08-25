@@ -1,0 +1,4 @@
+.devcontainer
+build/
+sdkconfig
+sdkconfig.old
