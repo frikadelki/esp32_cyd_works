@@ -20,4 +20,14 @@ class CydBuiltinLeds {
   void reset();
 
   void setEnabled(CydBuiltinLed led, bool enabled);
+
+  void pwmInitTimer();
+
+  void pwmStartLed(CydBuiltinLed led);
+
+  void pwmStopLed(CydBuiltinLed led);
+
+  void pwmSetDuty(CydBuiltinLed led, uint32_t duty);
+
+  void pwmSetDutyPercent(CydBuiltinLed led, uint32_t percent);
 };
