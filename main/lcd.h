@@ -10,7 +10,7 @@ esp_err_t lcdBacklightOff(void);
 
 typedef uint16_t LcdColor;
 
-inline uint16_t lcdColor(uint8_t r, uint8_t g, uint8_t b) {
+inline LcdColor lcdColor(uint8_t r, uint8_t g, uint8_t b) {
   const uint16_t rgb = static_cast<uint16_t>((r & 0b011111) << 11) |
                        static_cast<uint16_t>((g & 0b111111) << 5) |
                        static_cast<uint16_t>((b & 0b011111) << 0);

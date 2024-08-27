@@ -31,6 +31,46 @@ void cycleLed(CydBuiltinLed led, uint32_t timeMs) {
   }
 }
 
+const auto ballColor1 = lcdColor(0, 63, 31);
+const auto ballColor2 = lcdColor(15, 31, 0);
+bool ballColorFlip = false;
+const uint16_t ballSize = 120;
+uint16_t ballX = 0;
+uint16_t ballY = 0;
+int16_t ballDx = 1;
+int16_t ballDy = 1;
+
+void ballInit(LcdPanel& lcdPanel) {
+  ballX = lcdPanel.getWidth() / 2 - ballSize / 2;
+  ballY = lcdPanel.getHeight() / 2 - ballSize / 2;
+}
+
+void ballDraw(LcdPanel& lcdPanel) {
+  const auto xEnd = ballX + ballSize + 1;
+  const auto yEnd = ballY + ballSize + 1;
+  LcdColor ballColor;
+  if (ballColorFlip) {
+    ballColor = ballColor1;
+  } else {
+    ballColor = ballColor2;
+  }
+  ballColorFlip = !ballColorFlip;
+  lcdPanel.fillRect(ballX, ballY, xEnd, yEnd, ballColor);
+}
+
+void ballStep(LcdPanel& lcdPanel) {
+  if ((ballDx < 0 && ballX < -ballDx) ||
+      (ballX + ballSize >= lcdPanel.getWidth())) {
+    ballDx = -ballDx;
+  }
+  if ((ballDy < 0 && ballY < -ballDy) ||
+      (ballY + ballSize >= lcdPanel.getHeight())) {
+    ballDy = -ballDy;
+  }
+  ballX += ballDx;
+  ballY += ballDy;
+}
+
 extern "C" void app_main(void) {
   lcdBacklightInit();
   lcdBacklightSetBrightness(50);
@@ -41,17 +81,24 @@ extern "C" void app_main(void) {
   const uint16_t c2 = lcdColor(31, 63, 31);
   lcdPanel.fillRect(10, 10, 110, 310, c1);
   lcdPanel.fillRect(130, 10, 230, 310, c2);
+  vTaskDelay(pdMS_TO_TICKS(2000));
+
+  ballInit(lcdPanel);
+  ballDraw(lcdPanel);
+  vTaskDelay(pdMS_TO_TICKS(2000));
+
+  while(true) {
+    ballStep(lcdPanel);
+    ballDraw(lcdPanel);
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
 
   // leds blinking
   leds.reset();
-
   leds.pwmInitTimer();
   leds.pwmStartLed(CydBuiltinLedRed);
   leds.pwmStartLed(CydBuiltinLedGreen);
   leds.pwmStartLed(CydBuiltinLedBlue);
-
-  vTaskDelay(pdMS_TO_TICKS(2000));
-
   while (true) {
     cycleLed(CydBuiltinLedRed, 1000);
     cycleLed(CydBuiltinLedGreen, 1000);
