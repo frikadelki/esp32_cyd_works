@@ -1,6 +1,7 @@
 #pragma once
 
 #include <esp_err.h>
+#include <esp_heap_caps.h>
 #include <esp_lcd_types.h>
 
 esp_err_t lcdBacklightInit(void);
@@ -24,24 +25,32 @@ class LcdPanel {
   const uint16_t width;
   const uint16_t height;
 
-  static const uint8_t lineBuffersCount = 2;
-  LcdColor* lineBuffers;
-  uint8_t nextLineBufferIndex;
+  static const uint8_t buffersCount = 2;
+  static const uint8_t bufferLinesCount = 16;
+  uint16_t bufferSize;
+  LcdColor* buffersMemory;
+  uint8_t nextBufferIndex;
 
   LcdPanel(esp_lcd_panel_io_handle_t lcdIo,
            esp_lcd_panel_handle_t lcdPanel,
            uint16_t width,
            uint16_t height)
       : lcdIo(lcdIo), lcdPanel(lcdPanel), width(width), height(height) {
-    auto rawLineBuffers = malloc(lineBuffersCount * width * sizeof(LcdColor));
-    lineBuffers = reinterpret_cast<LcdColor*>(rawLineBuffers);
-    nextLineBufferIndex = 0;
+    allocateBuffers();
   }
 
-  LcdColor* getNextLineBuffer() {
-     const auto buffer = &lineBuffers[nextLineBufferIndex * width];
-     nextLineBufferIndex = (nextLineBufferIndex + 1) % lineBuffersCount;
-     return buffer;
+  void allocateBuffers() {
+    bufferSize = bufferLinesCount * width * sizeof(LcdColor);
+    const uint16_t buffersSize = buffersCount * bufferSize;
+    auto rawLineBuffers = heap_caps_malloc(buffersSize, MALLOC_CAP_DMA);
+    buffersMemory = reinterpret_cast<LcdColor*>(rawLineBuffers);
+    nextBufferIndex = 0;
+  }
+
+  LcdColor* getNextBuffer() {
+    const auto buffer = &buffersMemory[nextBufferIndex * bufferSize];
+    nextBufferIndex = (nextBufferIndex + 1) % buffersCount;
+    return buffer;
   }
 
  public:
@@ -66,4 +75,6 @@ class LcdPanel {
                 uint16_t xEnd,
                 uint16_t yEnd,
                 LcdColor color);
+
+  void clear(LcdColor color);
 };

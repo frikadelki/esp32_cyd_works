@@ -34,7 +34,7 @@ void cycleLed(CydBuiltinLed led, uint32_t timeMs) {
 const auto ballColor1 = lcdColor(0, 63, 31);
 const auto ballColor2 = lcdColor(15, 31, 0);
 bool ballColorFlip = false;
-const uint16_t ballSize = 120;
+const uint16_t ballSize = 64;
 uint16_t ballX = 0;
 uint16_t ballY = 0;
 int16_t ballDx = 1;
@@ -83,14 +83,17 @@ extern "C" void app_main(void) {
   lcdPanel.fillRect(130, 10, 230, 310, c2);
   vTaskDelay(pdMS_TO_TICKS(2000));
 
+  lcdPanel.clear(lcdColor(21, 21, 21));
+  vTaskDelay(pdMS_TO_TICKS(2000));
+
   ballInit(lcdPanel);
   ballDraw(lcdPanel);
   vTaskDelay(pdMS_TO_TICKS(2000));
 
-  while(true) {
+  while (true) {
     ballStep(lcdPanel);
     ballDraw(lcdPanel);
-    vTaskDelay(pdMS_TO_TICKS(50));
+    vTaskDelay(pdMS_TO_TICKS(100));
   }
 
   // leds blinking

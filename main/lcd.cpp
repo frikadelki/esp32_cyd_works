@@ -197,12 +197,27 @@ void LcdPanel::fillRect(uint16_t xStart,
   xEnd = xEnd <= xStart ? xStart + 1 : xEnd;
   yEnd = yEnd > height ? height : yEnd;
   yEnd = yEnd <= yStart ? yStart + 1 : yEnd;
-  const auto buffer = getNextLineBuffer();
-  for (int x = xStart; x < xEnd; x++) {
-    buffer[x] = color;
+  const auto dx = xEnd - xStart;
+  const auto dy = yEnd - yStart;
+  const auto rectPixelsSize = dx * dy;
+  const auto dysPerBuffer = bufferSize / (dx * sizeof(LcdColor));
+  uint16_t dySent = 0;
+  while (true) {
+    const auto buffer = getNextBuffer();
+    for (int i = 0; i < bufferSize && i < rectPixelsSize; i++) {
+      buffer[i] = color;
+    }
+    const auto dyStart = yStart + dySent;
+    auto dyEnd = dyStart + dysPerBuffer;
+    dyEnd = dyEnd > yEnd ? yEnd : dyEnd;
+    esp_lcd_panel_draw_bitmap(lcdPanel, xStart, dyStart, xEnd, dyEnd, buffer);
+    dySent += dyEnd - dyStart;
+    if (dySent == dy) {
+      break;
+    }
   }
-  for (int y = yStart; y < yEnd; y++) {
-    esp_lcd_panel_draw_bitmap(lcdPanel, xStart, y, xEnd, y + 1,
-                              &buffer[xStart]);
-  }
+}
+
+void LcdPanel::clear(LcdColor color) {
+  fillRect(0, 0, width, height, color);
 }
