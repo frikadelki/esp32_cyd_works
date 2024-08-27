@@ -11,11 +11,16 @@
     "hpoint",
     "ledc",
     "leds",
-    "LOGI"
+    "LOGI",
+    "mosi",
+    "pclk",
+    "sclk"
   ],
   "idf.port": "/dev/tty.usbserial-10",
   "idf.flashType": "UART",
   "files.associations": {
-    "sdkconfig.h": "c"
+    "sdkconfig.h": "c",
+    "esp_lcd_panel_ops.h": "c",
+    "esp_lcd_panel_interface.h": "c"
   }
 }

@@ -1,11 +1,13 @@
 #include <driver/gpio.h>
 #include <driver/ledc.h>
+#include <esp_lcd_panel_ops.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <rom/ets_sys.h>
 
 #include "cyd_builtin_led.h"
+#include "lcd.h"
 
 const CydBuiltinLed cycleLeds[] = {
     CydBuiltinLedRed,
@@ -30,6 +32,17 @@ void cycleLed(CydBuiltinLed led, uint32_t timeMs) {
 }
 
 extern "C" void app_main(void) {
+  lcdBacklightInit();
+  lcdBacklightSetBrightness(50);
+
+  auto lcdPanel = LcdPanel::init();
+
+  const uint16_t c1 = lcdColor(21, 63, 0);
+  const uint16_t c2 = lcdColor(31, 63, 31);
+  lcdPanel.fillRect(10, 10, 110, 310, c1);
+  lcdPanel.fillRect(130, 10, 230, 310, c2);
+
+  // leds blinking
   leds.reset();
 
   leds.pwmInitTimer();
