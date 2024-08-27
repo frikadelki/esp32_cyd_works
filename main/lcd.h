@@ -4,19 +4,13 @@
 #include <esp_heap_caps.h>
 #include <esp_lcd_types.h>
 
+#include "lcd_color.h"
+#include "sprite.h"
+
 esp_err_t lcdBacklightInit(void);
 esp_err_t lcdBacklightSetBrightness(uint32_t percent);
 esp_err_t lcdBacklightOn(void);
 esp_err_t lcdBacklightOff(void);
-
-typedef uint16_t LcdColor;
-
-inline LcdColor lcdColor(uint8_t r, uint8_t g, uint8_t b) {
-  const uint16_t rgb = static_cast<uint16_t>((r & 0b011111) << 11) |
-                       static_cast<uint16_t>((g & 0b111111) << 5) |
-                       static_cast<uint16_t>((b & 0b011111) << 0);
-  return ((rgb & 0xFF) << 8) | ((rgb >> 8) & 0xFF);
-}
 
 class LcdPanel {
   const esp_lcd_panel_io_handle_t lcdIo;
@@ -27,7 +21,7 @@ class LcdPanel {
 
   static const uint8_t buffersCount = 2;
   static const uint8_t bufferLinesCount = 16;
-  uint16_t bufferSize;
+  uint32_t bufferSize;
   LcdColor* buffersMemory;
   uint8_t nextBufferIndex;
 
@@ -48,7 +42,8 @@ class LcdPanel {
   }
 
   LcdColor* getNextBuffer() {
-    const auto buffer = &buffersMemory[nextBufferIndex * bufferSize];
+    const auto buffer =
+        &buffersMemory[nextBufferIndex * bufferSize / sizeof(LcdColor)];
     nextBufferIndex = (nextBufferIndex + 1) % buffersCount;
     return buffer;
   }
@@ -69,6 +64,8 @@ class LcdPanel {
                   uint16_t xEnd,
                   uint16_t yEnd,
                   const void* colorData);
+
+  void drawSprite(uint16_t xStart, uint16_t yStart, Sprite& sprite);
 
   void fillRect(uint16_t xStart,
                 uint16_t yStart,

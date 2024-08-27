@@ -39,6 +39,7 @@ uint16_t ballX = 0;
 uint16_t ballY = 0;
 int16_t ballDx = 1;
 int16_t ballDy = 1;
+Sprite ballSprite(ballSize, ballSize);
 
 void ballInit(LcdPanel& lcdPanel) {
   ballX = lcdPanel.getWidth() / 2 - ballSize / 2;
@@ -46,8 +47,6 @@ void ballInit(LcdPanel& lcdPanel) {
 }
 
 void ballDraw(LcdPanel& lcdPanel) {
-  const auto xEnd = ballX + ballSize + 1;
-  const auto yEnd = ballY + ballSize + 1;
   LcdColor ballColor;
   if (ballColorFlip) {
     ballColor = ballColor1;
@@ -55,7 +54,8 @@ void ballDraw(LcdPanel& lcdPanel) {
     ballColor = ballColor2;
   }
   ballColorFlip = !ballColorFlip;
-  lcdPanel.fillRect(ballX, ballY, xEnd, yEnd, ballColor);
+  ballSprite.fill(ballColor);
+  lcdPanel.drawSprite(ballX, ballY, ballSprite);
 }
 
 void ballStep(LcdPanel& lcdPanel) {
@@ -93,7 +93,7 @@ extern "C" void app_main(void) {
   while (true) {
     ballStep(lcdPanel);
     ballDraw(lcdPanel);
-    vTaskDelay(pdMS_TO_TICKS(100));
+    vTaskDelay(1);
   }
 
   // leds blinking

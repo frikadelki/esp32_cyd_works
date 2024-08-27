@@ -186,6 +186,31 @@ void LcdPanel::drawBitmap(uint16_t xStart,
   esp_lcd_panel_draw_bitmap(lcdPanel, xStart, yStart, xEnd, yEnd, colorData);
 }
 
+void LcdPanel::drawSprite(uint16_t xStart, uint16_t yStart, Sprite& sprite) {
+  const uint16_t dx = sprite.width;
+  const uint16_t dy = sprite.height;
+  const uint16_t xEnd = xStart + dx;
+  const uint16_t yEnd = yStart + dy;
+  const uint16_t dysPerBuffer = bufferSize / (dx * sizeof(LcdColor));
+  uint16_t dySent = 0;
+  while (dySent != dy) {
+    const auto buffer = getNextBuffer();
+    const auto dyStart = yStart + dySent;
+    auto dyEnd = dyStart + dysPerBuffer;
+    dyEnd = dyEnd > yEnd ? yEnd : dyEnd;
+    for (int y = dyStart; y < dyEnd; y++) {
+      const uint16_t yy = y - yStart;
+      const auto spriteLine = sprite.getLine(yy);
+      for (int x = 0; x < dx; x++) {
+        buffer[(yy - dySent) * dx + x] = spriteLine[x];
+      }
+    }
+    esp_lcd_panel_draw_bitmap(lcdPanel, xStart, dyStart, xEnd, dyEnd, buffer);
+    dySent += dyEnd - dyStart;
+    ESP_LOGI("DYSSSSSS", "%d", dySent);
+  }
+}
+
 void LcdPanel::fillRect(uint16_t xStart,
                         uint16_t yStart,
                         uint16_t xEnd,
@@ -199,12 +224,13 @@ void LcdPanel::fillRect(uint16_t xStart,
   yEnd = yEnd <= yStart ? yStart + 1 : yEnd;
   const uint16_t dx = xEnd - xStart;
   const uint16_t dy = yEnd - yStart;
-  const uint32_t rectPixelsSize = dx * dy;
+  const uint32_t rectPixels = dx * dy;
   const uint16_t dysPerBuffer = bufferSize / (dx * sizeof(LcdColor));
+  const uint32_t pixelsPerBuffer = bufferSize / sizeof(LcdColor);
   uint16_t dySent = 0;
   while (dySent != dy) {
     const auto buffer = getNextBuffer();
-    for (int i = 0; i < bufferSize && i < rectPixelsSize; i++) {
+    for (int i = 0; i < pixelsPerBuffer && i < rectPixels; i++) {
       buffer[i] = color;
     }
     const auto dyStart = yStart + dySent;
