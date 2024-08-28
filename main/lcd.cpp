@@ -207,7 +207,6 @@ void LcdPanel::drawSprite(uint16_t xStart, uint16_t yStart, Sprite& sprite) {
     }
     esp_lcd_panel_draw_bitmap(lcdPanel, xStart, dyStart, xEnd, dyEnd, buffer);
     dySent += dyEnd - dyStart;
-    ESP_LOGI("DYSSSSSS", "%d", dySent);
   }
 }
 
@@ -216,11 +215,11 @@ void LcdPanel::fillRect(uint16_t xStart,
                         uint16_t xEnd,
                         uint16_t yEnd,
                         LcdColor color) {
-  xStart = xStart >= width ? width - 1 : xStart;
-  yStart = yStart >= height ? height - 1 : yStart;
-  xEnd = xEnd > width ? width : xEnd;
+  xStart = xStart >= screenWidth ? screenWidth - 1 : xStart;
+  yStart = yStart >= screenHeight ? screenHeight - 1 : yStart;
+  xEnd = xEnd > screenWidth ? screenWidth : xEnd;
   xEnd = xEnd <= xStart ? xStart + 1 : xEnd;
-  yEnd = yEnd > height ? height : yEnd;
+  yEnd = yEnd > screenHeight ? screenHeight : yEnd;
   yEnd = yEnd <= yStart ? yStart + 1 : yEnd;
   const uint16_t dx = xEnd - xStart;
   const uint16_t dy = yEnd - yStart;
@@ -242,5 +241,5 @@ void LcdPanel::fillRect(uint16_t xStart,
 }
 
 void LcdPanel::clear(LcdColor color) {
-  fillRect(0, 0, width, height, color);
+  fillRect(0, 0, screenWidth, screenHeight, color);
 }

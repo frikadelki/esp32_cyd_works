@@ -42,8 +42,8 @@ int16_t ballDy = 1;
 Sprite ballSprite(ballSize, ballSize);
 
 void ballInit(LcdPanel& lcdPanel) {
-  ballX = lcdPanel.getWidth() / 2 - ballSize / 2;
-  ballY = lcdPanel.getHeight() / 2 - ballSize / 2;
+  ballX = lcdPanel.getScreenWidth() / 2 - ballSize / 2;
+  ballY = lcdPanel.getScreenHeight() / 2 - ballSize / 2;
 }
 
 void ballDraw(LcdPanel& lcdPanel) {
@@ -60,11 +60,11 @@ void ballDraw(LcdPanel& lcdPanel) {
 
 void ballStep(LcdPanel& lcdPanel) {
   if ((ballDx < 0 && ballX < -ballDx) ||
-      (ballX + ballSize >= lcdPanel.getWidth())) {
+      (ballX + ballSize >= lcdPanel.getScreenWidth())) {
     ballDx = -ballDx;
   }
   if ((ballDy < 0 && ballY < -ballDy) ||
-      (ballY + ballSize >= lcdPanel.getHeight())) {
+      (ballY + ballSize >= lcdPanel.getScreenHeight())) {
     ballDy = -ballDy;
   }
   ballX += ballDx;
