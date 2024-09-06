@@ -93,7 +93,7 @@ extern "C" void app_main(void) {
   while (true) {
     ballStep(lcdPanel);
     ballDraw(lcdPanel);
-    vTaskDelay(1);
+    vTaskDelay(10);
   }
 
   // leds blinking

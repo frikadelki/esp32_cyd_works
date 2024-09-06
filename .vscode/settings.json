@@ -16,11 +16,8 @@
     "pclk",
     "sclk"
   ],
-  "idf.port": "/dev/tty.usbserial-10",
+  "idf.port": "/dev/tty.usbserial-110",
   "idf.flashType": "UART",
   "files.associations": {
-    "sdkconfig.h": "c",
-    "esp_lcd_panel_ops.h": "c",
-    "esp_lcd_panel_interface.h": "c"
   }
 }

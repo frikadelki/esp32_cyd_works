@@ -191,7 +191,7 @@ void LcdPanel::drawSprite(uint16_t xStart, uint16_t yStart, Sprite& sprite) {
   const uint16_t dy = sprite.height;
   const uint16_t xEnd = xStart + dx;
   const uint16_t yEnd = yStart + dy;
-  const uint16_t dysPerBuffer = bufferSize / (dx * sizeof(LcdColor));
+  const uint16_t dysPerBuffer = pixelsPerBuffer / dx;
   uint16_t dySent = 0;
   while (dySent != dy) {
     const auto buffer = getNextBuffer();
@@ -215,28 +215,27 @@ void LcdPanel::fillRect(uint16_t xStart,
                         uint16_t xEnd,
                         uint16_t yEnd,
                         LcdColor color) {
-  xStart = xStart >= screenWidth ? screenWidth - 1 : xStart;
-  yStart = yStart >= screenHeight ? screenHeight - 1 : yStart;
-  xEnd = xEnd > screenWidth ? screenWidth : xEnd;
-  xEnd = xEnd <= xStart ? xStart + 1 : xEnd;
-  yEnd = yEnd > screenHeight ? screenHeight : yEnd;
-  yEnd = yEnd <= yStart ? yStart + 1 : yEnd;
-  const uint16_t dx = xEnd - xStart;
-  const uint16_t dy = yEnd - yStart;
-  const uint32_t rectPixels = dx * dy;
-  const uint16_t dysPerBuffer = bufferSize / (dx * sizeof(LcdColor));
-  const uint32_t pixelsPerBuffer = bufferSize / sizeof(LcdColor);
-  uint16_t dySent = 0;
-  while (dySent != dy) {
+  xStart = fixXStart(xStart);
+  yStart = fixYStart(yStart);
+  xEnd = fixXEnd(xStart, xEnd);
+  yEnd = fixYEnd(yStart, yEnd);
+
+  const uint16_t rWidth = xEnd - xStart;
+  const uint16_t rHeight = yEnd - yStart;
+  const uint32_t rectPixels = rWidth * rHeight;
+  const uint16_t linesPerBuffer = pixelsPerBuffer / rWidth;
+  uint16_t sentLines = 0;
+  while (sentLines != rHeight) {
     const auto buffer = getNextBuffer();
     for (int i = 0; i < pixelsPerBuffer && i < rectPixels; i++) {
       buffer[i] = color;
     }
-    const auto dyStart = yStart + dySent;
-    auto dyEnd = dyStart + dysPerBuffer;
-    dyEnd = dyEnd > yEnd ? yEnd : dyEnd;
-    esp_lcd_panel_draw_bitmap(lcdPanel, xStart, dyStart, xEnd, dyEnd, buffer);
-    dySent += dyEnd - dyStart;
+    const uint16_t bufferYStart = yStart + sentLines;
+    const uint16_t bufferYEnd =
+        std::min<uint16_t>(bufferYStart + linesPerBuffer, yEnd);
+    esp_lcd_panel_draw_bitmap(lcdPanel, xStart, bufferYStart, xEnd, bufferYEnd,
+                              buffer);
+    sentLines += bufferYEnd - bufferYStart;
   }
 }
 

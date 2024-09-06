@@ -3,6 +3,7 @@
 #include <esp_err.h>
 #include <esp_heap_caps.h>
 #include <esp_lcd_types.h>
+#include <algorithm>
 
 #include "lcd_color.h"
 #include "sprite.h"
@@ -21,7 +22,7 @@ class LcdPanel {
 
   static const uint8_t buffersCount = 2;
   static const uint8_t bufferLinesCount = 16;
-  uint32_t bufferSize;
+  uint32_t pixelsPerBuffer;
   LcdColor* buffersMemory;
   uint8_t nextBufferIndex;
 
@@ -37,18 +38,39 @@ class LcdPanel {
   }
 
   void allocateBuffers() {
-    bufferSize = bufferLinesCount * screenWidth * sizeof(LcdColor);
-    const uint16_t buffersSize = buffersCount * bufferSize;
-    auto rawLineBuffers = heap_caps_malloc(buffersSize, MALLOC_CAP_DMA);
+    pixelsPerBuffer = bufferLinesCount * screenWidth;
+    const uint32_t rawBuffersSize =
+        buffersCount * pixelsPerBuffer * sizeof(LcdColor);
+    const auto rawLineBuffers =
+        heap_caps_malloc(rawBuffersSize, MALLOC_CAP_DMA);
     buffersMemory = reinterpret_cast<LcdColor*>(rawLineBuffers);
     nextBufferIndex = 0;
   }
 
   LcdColor* getNextBuffer() {
-    const auto buffer =
-        &buffersMemory[nextBufferIndex * bufferSize / sizeof(LcdColor)];
+    const auto buffer = &buffersMemory[nextBufferIndex * pixelsPerBuffer];
     nextBufferIndex = (nextBufferIndex + 1) % buffersCount;
     return buffer;
+  }
+
+  inline uint16_t fixXStart(uint16_t xStart) {
+    return std::min<uint16_t>(xStart, screenWidth - 1);
+  }
+
+  inline uint16_t fixXEnd(uint16_t xStart, uint16_t xEnd) {
+    xEnd = std::min<uint16_t>(xEnd, screenWidth);
+    xEnd = std::max<uint16_t>(xEnd, xStart + 1);
+    return xEnd;
+  }
+
+  inline uint16_t fixYStart(uint16_t yStart) {
+    return std::min<uint16_t>(yStart, screenHeight - 1);
+  }
+
+  inline uint16_t fixYEnd(uint16_t yStart, uint16_t yEnd) {
+    yEnd = std::min<uint16_t>(yEnd, screenHeight);
+    yEnd = std::max<uint16_t>(yEnd, yStart + 1);
+    return yEnd;
   }
 
  public:
