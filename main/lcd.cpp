@@ -78,9 +78,9 @@ esp_err_t lcdBacklightOff(void) {
 
 #define LCD_H_RES 240
 #define LCD_V_RES 320
-#define LCD_BITS_PIXEL 16
-#define LCD_BUF_LINES 30
-#define LCD_BUF_SIZE (LCD_H_RES * LCD_BUF_LINES)
+#define LCD_BUF_LINES 24
+#define LCD_BUF_SIZE (LCD_H_RES * LCD_BUF_LINES * sizeof(uint16_t))
+#define LCD_BITS_PIXEL (sizeof(uint16_t) * 8)
 
 #define LCD_PIXEL_CLOCK_HZ (40 * 1000 * 1000)
 #define LCD_CMD_BITS (8)
@@ -108,7 +108,7 @@ esp_err_t lcdPanelInit(esp_lcd_panel_io_handle_t* io,
       .data5_io_num = GPIO_NUM_NC,
       .data6_io_num = GPIO_NUM_NC,
       .data7_io_num = GPIO_NUM_NC,
-      .max_transfer_sz = LCD_BUF_SIZE * sizeof(uint16_t),
+      .max_transfer_sz = LCD_BUF_SIZE,
       .flags = 0,
       .isr_cpu_id = ESP_INTR_CPU_AFFINITY_AUTO,
       .intr_flags = 0,

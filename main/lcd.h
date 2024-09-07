@@ -20,8 +20,9 @@ class LcdPanel {
   const uint16_t screenWidth;
   const uint16_t screenHeight;
 
+  // 240 * 24 * 2 = 11520 = 320 * 18 * 2
   static const uint8_t buffersCount = 2;
-  static const uint8_t bufferLinesCount = 16;
+  static const uint8_t bufferLinesCount = 24;
   uint32_t pixelsPerBuffer;
   LcdColor* buffersMemory;
   uint8_t nextBufferIndex;
