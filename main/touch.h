@@ -4,6 +4,23 @@
 
 #include <esp_lcd_touch.h>
 
+typedef enum {
+  TouchPointEmpty,
+  TouchPointEdgeBar,
+  TouchPointLcd,
+} TouchPointEvent;
+
+struct TouchPoint {
+  const TouchPointEvent event;
+
+  const uint16_t x;
+
+  const uint16_t y;
+
+  TouchPoint(TouchPointEvent event, uint16_t x, uint16_t y)
+      : event(event), x(x), y(y) {}
+};
+
 class TouchPanel {
  private:
   const esp_lcd_touch_handle_t touchPanel;
@@ -41,4 +58,5 @@ class TouchPanel {
   }
 
   void foo();
+  TouchPoint readPoint();
 };

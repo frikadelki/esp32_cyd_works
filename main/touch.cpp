@@ -1,8 +1,9 @@
 #include "touch.h"
 
+#include <algorithm>
+
 #include <esp_check.h>
 #include <esp_err.h>
-
 #include <esp_lcd_touch_xpt2046.h>
 #include <esp_log.h>
 #include <esp_timer.h>
@@ -12,10 +13,8 @@
 
 static const char* TAG = "touch";
 
-#define TOUCH_X_RES_MIN 0
-#define TOUCH_X_RES_MAX 240
-#define TOUCH_Y_RES_MIN 0
-#define TOUCH_Y_RES_MAX 320
+#define TOUCH_WIDTH 240
+#define TOUCH_HEIGHT 320
 
 #define TOUCH_CLOCK_HZ ESP_LCD_TOUCH_SPI_CLOCK_HZ
 #define TOUCH_SPI SPI3_HOST
@@ -75,8 +74,8 @@ esp_err_t touchPanelInit(esp_lcd_touch_handle_t* tp) {
 
   // Touch panel
   const esp_lcd_touch_config_t touchConfig = {
-      .x_max = TOUCH_X_RES_MAX,
-      .y_max = TOUCH_Y_RES_MAX,
+      .x_max = TOUCH_WIDTH,
+      .y_max = TOUCH_HEIGHT,
       .rst_gpio_num = TOUCH_RST,
       .int_gpio_num = TOUCH_IRQ,
       .levels = {.reset = 0, .interrupt = 0},
@@ -101,21 +100,52 @@ esp_err_t touchPanelInit(esp_lcd_touch_handle_t* tp) {
 TouchPanel TouchPanel::init() {
   esp_lcd_touch_handle_t touchPanel;
   ESP_ERROR_CHECK(touchPanelInit(&touchPanel));
-  return TouchPanel(touchPanel, TOUCH_X_RES_MAX, TOUCH_Y_RES_MAX,
-                    TOUCH_SWAP_XY);
+  return TouchPanel(touchPanel, TOUCH_WIDTH, TOUCH_HEIGHT, TOUCH_SWAP_XY);
 }
 
 void TouchPanel::foo() {
+  const auto point = readPoint();
+  const auto x = point.x;
+  const auto y = point.y;
+  switch (point.event) {
+    case TouchPointEmpty:
+      ESP_LOGI(TAG, "Point is empty.");
+      break;
+    case TouchPointEdgeBar:
+      ESP_LOGI(TAG, "Point at edge bar: x:%d, y:%d", x, y);
+      break;
+    case TouchPointLcd:
+      ESP_LOGI(TAG, "Point on lcd: x:%d, y:%d", x, y);
+      break;
+  }
+}
+
+const uint16_t activeYStart = 17;
+const uint16_t activeYEnd = 227;
+const uint16_t edgeBarXEnd = 25;
+const uint16_t activeXStart = 33;
+const uint16_t activeXEnd = 308;
+
+TouchPoint TouchPanel::readPoint() {
   const auto readDataResult = esp_lcd_touch_read_data(touchPanel);
   ESP_ERROR_CHECK(readDataResult);
 
-  uint16_t x, y, strength;
+  uint16_t x, y;
   uint8_t pointsCount;
-  const auto getResult = esp_lcd_touch_get_coordinates(
-      touchPanel, &x, &y, &strength, &pointsCount, 1);
-  if (getResult) {
-    ESP_LOGI(TAG, "x: %d, y: %d, strength: %d", x, y, strength);
+  const auto gotResult = esp_lcd_touch_get_coordinates(
+      touchPanel, &x, &y, nullptr, &pointsCount, 1);
+  if (!gotResult) {
+    return TouchPoint(TouchPointEmpty, 0, 0);
+  }
+  y = std::max<uint16_t>(y, activeYStart);
+  y = std::min<uint16_t>(y, activeYEnd);
+  y = (y - activeYStart) * getPanelHeight() / (activeYEnd - activeYStart);
+  if (x < edgeBarXEnd) {
+    return TouchPoint(TouchPointEdgeBar, 0, y);
   } else {
-    ESP_LOGI(TAG, "No touch!");
+    x = std::max<uint16_t>(x, activeXStart);
+    x = std::min<uint16_t>(x, activeXEnd);
+    x = (x - activeXStart) * getPanelWidth() / (activeXEnd - activeXStart);
+    return TouchPoint(TouchPointLcd, x, y);
   }
 }
