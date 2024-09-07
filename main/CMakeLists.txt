@@ -4,5 +4,6 @@ idf_component_register(
     "cyd_builtin_led.cpp"
     "lcd.cpp"
     "sprite.cpp"
+    "utils.cpp"
   INCLUDE_DIRS "."
 )

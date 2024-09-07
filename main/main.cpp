@@ -8,6 +8,7 @@
 
 #include "cyd_builtin_led.h"
 #include "lcd.h"
+#include "utils.h"
 
 const CydBuiltinLed cycleLeds[] = {
     CydBuiltinLedRed,
@@ -72,22 +73,31 @@ void ballStep(LcdPanel& lcdPanel) {
 }
 
 extern "C" void app_main(void) {
+  printChipInfo();
+  printMemoryInfo("Start");
+
   lcdBacklightInit();
-  lcdBacklightSetBrightness(50);
+  lcdBacklightSetBrightness(75);
+  printMemoryInfo("After LCB backlight");
 
   auto lcdPanel = LcdPanel::init();
+  printMemoryInfo("After LCB Panel init");
 
   const uint16_t c1 = lcdColor(21, 63, 0);
   const uint16_t c2 = lcdColor(31, 63, 31);
   lcdPanel.fillRect(10, 10, 110, 310, c1);
   lcdPanel.fillRect(130, 10, 230, 310, c2);
+  printMemoryInfo("After 2 fill rects");
   vTaskDelay(pdMS_TO_TICKS(2000));
 
   lcdPanel.clear(lcdColor(21, 21, 21));
+  printMemoryInfo("After clear");
   vTaskDelay(pdMS_TO_TICKS(2000));
 
   ballInit(lcdPanel);
+  printMemoryInfo("After ball init");
   ballDraw(lcdPanel);
+  printMemoryInfo("After ball first draw");
   vTaskDelay(pdMS_TO_TICKS(2000));
 
   while (true) {
