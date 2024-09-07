@@ -3,11 +3,6 @@
 #include <math.h>
 #include <stdio.h>
 
-#include <freertos/FreeRTOS.h>
-#include <freertos/event_groups.h>
-#include <freertos/semphr.h>
-#include <freertos/task.h>
-
 #include <driver/gpio.h>
 #include <driver/ledc.h>
 #include <driver/spi_master.h>

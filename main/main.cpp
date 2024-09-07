@@ -9,6 +9,7 @@
 #include "cyd_builtin_led.h"
 #include "lcd.h"
 #include "utils.h"
+#include "touch.h"
 
 const CydBuiltinLed cycleLeds[] = {
     CydBuiltinLedRed,
@@ -78,12 +79,15 @@ extern "C" void app_main(void) {
 
   lcdBacklightInit();
   lcdBacklightSetBrightness(75);
-  printMemoryInfo("After LCB backlight");
+  printMemoryInfo("After LCD backlight");
 
   auto lcdPanel = LcdPanel::init();
   lcdPanel.swapXY(true);
   lcdPanel.mirror(true, true);
-  printMemoryInfo("After LCB Panel init");
+  printMemoryInfo("After LCD panel init");
+
+  auto touchPanel = TouchPanel::init();
+  printMemoryInfo("After touch panel init");
 
   const uint16_t c1 = lcdColor(21, 63, 0);
   const uint16_t c2 = lcdColor(31, 63, 31);
@@ -105,6 +109,7 @@ extern "C" void app_main(void) {
   while (true) {
     ballStep(lcdPanel);
     ballDraw(lcdPanel);
+    touchPanel.foo();
     vTaskDelay(10);
   }
 

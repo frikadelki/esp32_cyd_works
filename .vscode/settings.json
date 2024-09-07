@@ -6,15 +6,21 @@
     "target/esp32.cfg"
   ],
   "cSpell.words": [
+    "BUSFLAG",
     "deconfigure",
     "gpio",
     "hpoint",
+    "IRAM",
     "ledc",
     "leds",
     "LOGI",
+    "LOWMED",
     "mosi",
     "pclk",
+    "quadhd",
+    "quadwp",
     "sclk",
+    "SPICOMMON",
     "zigbee"
   ],
   "idf.port": "/dev/tty.usbserial-10",
