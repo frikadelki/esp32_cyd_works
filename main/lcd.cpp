@@ -175,6 +175,7 @@ void LcdPanel::mirror(bool mirrorX, bool mirrorY) {
 }
 
 void LcdPanel::swapXY(bool swap) {
+  swappedXY = swap;
   esp_lcd_panel_swap_xy(lcdPanel, swap);
 }
 
@@ -244,5 +245,5 @@ void LcdPanel::fillRect(uint16_t xStart,
 }
 
 void LcdPanel::clear(LcdColor color) {
-  fillRect(0, 0, screenWidth, screenHeight, color);
+  fillRect(0, 0, getScreenWidth(), getScreenHeight(), color);
 }

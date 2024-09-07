@@ -81,12 +81,14 @@ extern "C" void app_main(void) {
   printMemoryInfo("After LCB backlight");
 
   auto lcdPanel = LcdPanel::init();
+  lcdPanel.swapXY(true);
+  lcdPanel.mirror(true, true);
   printMemoryInfo("After LCB Panel init");
 
   const uint16_t c1 = lcdColor(21, 63, 0);
   const uint16_t c2 = lcdColor(31, 63, 31);
-  lcdPanel.fillRect(10, 10, 110, 310, c1);
-  lcdPanel.fillRect(130, 10, 230, 310, c2);
+  lcdPanel.fillRect(10, 10, 250, 110, c1);
+  lcdPanel.fillRect(10, 130, 270, 230, c2);
   printMemoryInfo("After 2 fill rects");
   vTaskDelay(pdMS_TO_TICKS(2000));
 

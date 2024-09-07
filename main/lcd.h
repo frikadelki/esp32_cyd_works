@@ -19,6 +19,7 @@ class LcdPanel {
 
   const uint16_t screenWidth;
   const uint16_t screenHeight;
+  bool swappedXY;
 
   // 240 * 24 * 2 = 11520 = 320 * 18 * 2
   static const uint8_t buffersCount = 2;
@@ -34,7 +35,8 @@ class LcdPanel {
       : lcdIo(lcdIo),
         lcdPanel(lcdPanel),
         screenWidth(width),
-        screenHeight(height) {
+        screenHeight(height),
+        swappedXY(false) {
     allocateBuffers();
   }
 
@@ -55,21 +57,21 @@ class LcdPanel {
   }
 
   inline uint16_t fixXStart(uint16_t xStart) {
-    return std::min<uint16_t>(xStart, screenWidth - 1);
+    return std::min<uint16_t>(xStart, getScreenWidth() - 1);
   }
 
   inline uint16_t fixXEnd(uint16_t xStart, uint16_t xEnd) {
-    xEnd = std::min<uint16_t>(xEnd, screenWidth);
+    xEnd = std::min<uint16_t>(xEnd, getScreenWidth());
     xEnd = std::max<uint16_t>(xEnd, xStart + 1);
     return xEnd;
   }
 
   inline uint16_t fixYStart(uint16_t yStart) {
-    return std::min<uint16_t>(yStart, screenHeight - 1);
+    return std::min<uint16_t>(yStart, getScreenHeight() - 1);
   }
 
   inline uint16_t fixYEnd(uint16_t yStart, uint16_t yEnd) {
-    yEnd = std::min<uint16_t>(yEnd, screenHeight);
+    yEnd = std::min<uint16_t>(yEnd, getScreenHeight());
     yEnd = std::max<uint16_t>(yEnd, yStart + 1);
     return yEnd;
   }
@@ -77,9 +79,21 @@ class LcdPanel {
  public:
   static LcdPanel init();
 
-  uint16_t getScreenWidth() { return screenWidth; }
+  uint16_t getScreenWidth() {
+    if (swappedXY) {
+      return screenHeight;
+    } else {
+      return screenWidth;
+    }
+  }
 
-  uint16_t getScreenHeight() { return screenHeight; }
+  uint16_t getScreenHeight() {
+    if (swappedXY) {
+      return screenWidth;
+    } else {
+      return screenHeight;
+    }
+  }
 
   void mirror(bool mirrorX, bool mirrorY);
 
