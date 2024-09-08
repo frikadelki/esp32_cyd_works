@@ -6,10 +6,11 @@
 #include <freertos/task.h>
 #include <rom/ets_sys.h>
 
+#include "app/pong.h"
 #include "cyd_builtin_led.h"
 #include "lcd.h"
-#include "utils.h"
 #include "touch.h"
+#include "utils.h"
 
 const CydBuiltinLed cycleLeds[] = {
     CydBuiltinLedRed,
@@ -73,6 +74,8 @@ void ballStep(LcdPanel& lcdPanel) {
   ballY += ballDy;
 }
 
+void runPong(LcdPanel& lcd, TouchPanel& touch);
+
 extern "C" void app_main(void) {
   printChipInfo();
   printMemoryInfo("Start");
@@ -100,18 +103,7 @@ extern "C" void app_main(void) {
   printMemoryInfo("After clear");
   vTaskDelay(pdMS_TO_TICKS(2000));
 
-  ballInit(lcdPanel);
-  printMemoryInfo("After ball init");
-  ballDraw(lcdPanel);
-  printMemoryInfo("After ball first draw");
-  vTaskDelay(pdMS_TO_TICKS(2000));
-
-  while (true) {
-    ballStep(lcdPanel);
-    ballDraw(lcdPanel);
-    touchPanel.readAndPrintPoint();
-    vTaskDelay(10);
-  }
+  runAutoPong(lcdPanel, touchPanel);
 
   // leds blinking
   leds.reset();
@@ -123,5 +115,17 @@ extern "C" void app_main(void) {
     cycleLed(CydBuiltinLedRed, 1000);
     cycleLed(CydBuiltinLedGreen, 1000);
     cycleLed(CydBuiltinLedBlue, 1000);
+  }
+}
+
+void runAutoPong(LcdPanel& lcd, TouchPanel& touch) {
+  const auto gridSize = Vec2(lcd.getScreenWidth(), lcd.getScreenHeight());
+  AutoPongGame game = AutoPongGame(gridSize);
+  printMemoryInfo("After pong init");
+  while (true) {
+    game.step();
+    game.draw(lcd);
+    touch.readAndPrintPoint();
+    vTaskDelay(10);
   }
 }
