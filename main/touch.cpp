@@ -3,12 +3,8 @@
 #include <algorithm>
 
 #include <esp_check.h>
-#include <esp_err.h>
 #include <esp_lcd_touch_xpt2046.h>
 #include <esp_log.h>
-#include <esp_timer.h>
-
-#include <driver/gpio.h>
 #include <driver/spi_master.h>
 
 static const char* TAG = "touch";

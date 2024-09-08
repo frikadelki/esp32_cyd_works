@@ -1,9 +1,10 @@
 #pragma once
 
+#include <algorithm>
+
 #include <esp_err.h>
 #include <esp_heap_caps.h>
 #include <esp_lcd_types.h>
-#include <algorithm>
 
 #include "lcd_color.h"
 #include "sprite.h"

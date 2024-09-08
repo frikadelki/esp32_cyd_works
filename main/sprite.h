@@ -1,6 +1,5 @@
 #pragma once
 
-#include <esp_log.h>
 #include <malloc.h>
 #include <cstdint>
 
@@ -17,7 +16,6 @@ class Sprite {
   Sprite(uint16_t width, uint16_t height) : width(width), height(height) {
     bufferSize = width * height * sizeof(LcdColor);
     buffer = reinterpret_cast<LcdColor*>(malloc(bufferSize));
-    ESP_LOGI("Sprite", "ALLOCATED: %p", buffer);
   }
 
   LcdColor* getLine(uint16_t y) { return &buffer[y * width]; }
