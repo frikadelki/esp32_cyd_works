@@ -109,7 +109,7 @@ extern "C" void app_main(void) {
   while (true) {
     ballStep(lcdPanel);
     ballDraw(lcdPanel);
-    touchPanel.foo();
+    touchPanel.readAndPrintPoint();
     vTaskDelay(10);
   }
 

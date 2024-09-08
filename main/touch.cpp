@@ -103,23 +103,6 @@ TouchPanel TouchPanel::init() {
   return TouchPanel(touchPanel, TOUCH_WIDTH, TOUCH_HEIGHT, TOUCH_SWAP_XY);
 }
 
-void TouchPanel::foo() {
-  const auto point = readPoint();
-  const auto x = point.x;
-  const auto y = point.y;
-  switch (point.event) {
-    case TouchPointEmpty:
-      ESP_LOGI(TAG, "Point is empty.");
-      break;
-    case TouchPointEdgeBar:
-      ESP_LOGI(TAG, "Point at edge bar: x:%d, y:%d", x, y);
-      break;
-    case TouchPointLcd:
-      ESP_LOGI(TAG, "Point on lcd: x:%d, y:%d", x, y);
-      break;
-  }
-}
-
 const uint16_t activeYStart = 17;
 const uint16_t activeYEnd = 227;
 const uint16_t edgeBarXEnd = 25;
@@ -147,5 +130,22 @@ TouchPoint TouchPanel::readPoint() {
     x = std::min<uint16_t>(x, activeXEnd);
     x = (x - activeXStart) * getPanelWidth() / (activeXEnd - activeXStart);
     return TouchPoint(TouchPointLcd, x, y);
+  }
+}
+
+void TouchPanel::readAndPrintPoint() {
+  const auto point = readPoint();
+  const auto x = point.x;
+  const auto y = point.y;
+  switch (point.event) {
+    case TouchPointEmpty:
+      ESP_LOGI(TAG, "Point is empty.");
+      break;
+    case TouchPointEdgeBar:
+      ESP_LOGI(TAG, "Point at edge bar: x:%d, y:%d", x, y);
+      break;
+    case TouchPointLcd:
+      ESP_LOGI(TAG, "Point on lcd: x:%d, y:%d", x, y);
+      break;
   }
 }

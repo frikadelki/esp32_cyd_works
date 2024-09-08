@@ -57,6 +57,7 @@ class TouchPanel {
     }
   }
 
-  void foo();
   TouchPoint readPoint();
+
+  void readAndPrintPoint();
 };
