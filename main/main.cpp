@@ -119,7 +119,7 @@ extern "C" void app_main(void) {
 }
 
 void runAutoPong(LcdPanel& lcd, TouchPanel& touch) {
-  const auto gridSize = Vec2(lcd.getScreenWidth(), lcd.getScreenHeight());
+  const auto gridSize = OffsetVec2(lcd.getScreenWidth(), lcd.getScreenHeight());
   AutoPongGame game = AutoPongGame(gridSize);
   printMemoryInfo("After pong init");
   while (true) {

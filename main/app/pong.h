@@ -8,20 +8,22 @@
 #include "vec2.h"
 
 class AutoPongGame {
-  Vec2 gridSize;
+  // TODO:
+  OffsetVec2 gridSize;
 
-  Vec2 ballSize;
+  // TODO:
+  OffsetVec2 ballSize;
 
-  Vec2 ballStart;
+  OffsetVec2 ballStart;
 
-  Vec2 ballSpeed;
+  OffsetVec2 ballSpeed;
 
   Sprite ballSprite;
 
   bool evenOdd;
 
  public:
-  AutoPongGame(Vec2 gridSize)
+  AutoPongGame(OffsetVec2 gridSize)
       : gridSize(gridSize),
         ballSize(64, 64),
         ballStart((gridSize - ballSize) / 2),
@@ -44,8 +46,8 @@ class AutoPongGame {
       ballSpeedY = -ballSpeedY;
     }
 
-    ballStart = Vec2(nextXStart, nextYStart);
-    ballSpeed = Vec2(ballSpeedX, ballSpeedY);
+    ballStart = OffsetVec2(nextXStart, nextYStart);
+    ballSpeed = OffsetVec2(ballSpeedX, ballSpeedY);
   }
 
   void draw(LcdPanel& lcd) {
@@ -59,11 +61,11 @@ class AutoPongGame {
   }
 
  private:
-  static AxisScalar doo(AxisScalar min,
-                        AxisScalar max,
-                        AxisScalar size,
-                        AxisScalar start,
-                        AxisScalar d) {
+  static OffsetScalar doo(OffsetScalar min,
+                          OffsetScalar max,
+                          OffsetScalar size,
+                          OffsetScalar start,
+                          OffsetScalar d) {
     if (max - min < size) {
       return ((max - min) - size) / 2;
     } else {

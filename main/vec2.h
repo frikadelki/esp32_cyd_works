@@ -63,15 +63,13 @@ class Vec2x {
   }
 };
 
-typedef Scalar<int16_t> AxisScalar;
+typedef Scalar<int16_t> OffsetScalar;
 
-class Vec2y : public Vec2x<AxisScalar> {
+class OffsetVec2 : public Vec2x<OffsetScalar> {
  public:
-  Vec2y() : Vec2x() {}
+  OffsetVec2() : Vec2x() {}
 
-  Vec2y(AxisScalar x, AxisScalar y) : Vec2x(x, y) {}
+  OffsetVec2(OffsetScalar x, OffsetScalar y) : Vec2x(x, y) {}
 
-  Vec2y(const Vec2x<AxisScalar>& other) : Vec2x(other) {}
+  OffsetVec2(const Vec2x<OffsetScalar>& other) : Vec2x(other) {}
 };
-
-typedef Vec2y Vec2;
