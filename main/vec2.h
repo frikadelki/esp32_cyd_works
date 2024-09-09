@@ -3,64 +3,65 @@
 #include <algorithm>
 #include <cstdint>
 
-typedef int16_t AxisScalar;
-
-class AxisValue {
-  AxisScalar value;
+template <typename T>
+class Scalar {
+  T value;
 
  public:
-  AxisValue(AxisScalar value) : value(value) {}
+  Scalar(T value) : value(value) {}
 
-  AxisScalar v() { return value; }
+  T v() { return value; }
 
-  AxisValue operator-() const { return AxisValue(-value); }
+  Scalar operator-() const { return Scalar(-value); }
 
-  bool operator==(const AxisValue& other) const { return value == other.value; }
+  bool operator==(const Scalar& other) const { return value == other.value; }
 
-  bool operator<(const AxisValue& other) const { return value < other.value; }
+  bool operator<(const Scalar& other) const { return value < other.value; }
 
-  bool operator<=(const AxisValue& other) const { return value <= other.value; }
+  bool operator<=(const Scalar& other) const { return value <= other.value; }
 
-  bool operator>(const AxisValue& other) const { return value > other.value; }
+  bool operator>(const Scalar& other) const { return value > other.value; }
 
-  AxisValue operator+(const AxisValue& other) const {
-    return AxisValue(value + other.value);
+  Scalar operator+(const Scalar& other) const {
+    return Scalar(value + other.value);
   }
 
-  AxisValue operator-(const AxisValue& other) const {
-    return AxisValue(value - other.value);
+  Scalar operator-(const Scalar& other) const {
+    return Scalar(value - other.value);
   }
 
-  AxisValue operator/(AxisScalar scalar) const {
-    return AxisValue(value / scalar);
+  Scalar operator/(const Scalar& scalar) const {
+    return Scalar(value / scalar.value);
   }
 };
 
-class Vec2 {
-  AxisValue _x;
+typedef Scalar<uint16_t> SizeScalar;
 
-  AxisValue _y;
+typedef Scalar<int16_t> AxisScalar;
+
+class Vec2 {
+  AxisScalar _x;
+
+  AxisScalar _y;
 
  public:
   Vec2() : _x(0), _y(0) {}
 
-  Vec2(int16_t x, int16_t y) : _x(x), _y(y) {}
+  Vec2(AxisScalar x, AxisScalar y) : _x(x), _y(y) {}
 
-  Vec2(AxisValue x, AxisValue y) : _x(x), _y(y) {}
+  AxisScalar x() const { return _x; }
 
-  AxisValue x() { return _x; }
+  AxisScalar y() const { return _y; }
 
-  AxisValue y() { return _y; }
+  AxisScalar width() const { return _x; }
 
-  AxisValue width() { return _x; }
-
-  AxisValue height() { return _y; }
+  AxisScalar height() const { return _y; }
 
   Vec2 operator-(const Vec2& other) const {
     return Vec2(_x - other._x, _y - other._y);
   }
 
-  Vec2 operator/(AxisScalar scalar) const {
+  Vec2 operator/(const AxisScalar& scalar) const {
     return Vec2(_x / scalar, _y / scalar);
   }
 };

@@ -30,15 +30,15 @@ class AutoPongGame {
         evenOdd(false) {}
 
   void step() {
-    AxisValue ballSpeedX = ballSpeed.x();
-    AxisValue nextXStart =
+    AxisScalar ballSpeedX = ballSpeed.x();
+    AxisScalar nextXStart =
         doo(0, gridSize.width(), ballSize.width(), ballStart.x(), ballSpeedX);
     if (nextXStart == ballStart.x()) {
       ballSpeedX = -ballSpeedX;
     }
 
-    AxisValue ballSpeedY = ballSpeed.y();
-    AxisValue nextYStart =
+    AxisScalar ballSpeedY = ballSpeed.y();
+    AxisScalar nextYStart =
         doo(0, gridSize.height(), ballSize.height(), ballStart.y(), ballSpeedY);
     if (nextYStart == ballStart.y()) {
       ballSpeedY = -ballSpeedY;
@@ -59,15 +59,15 @@ class AutoPongGame {
   }
 
  private:
-  static AxisValue doo(AxisValue min,
-                       AxisValue max,
-                       AxisValue size,
-                       AxisValue start,
-                       AxisValue d) {
+  static AxisScalar doo(AxisScalar min,
+                        AxisScalar max,
+                        AxisScalar size,
+                        AxisScalar start,
+                        AxisScalar d) {
     if (max - min < size) {
-      return (max - min) / 2;
+      return ((max - min) - size) / 2;
     } else {
-      AxisValue nextStart = start + d;
+      AxisScalar nextStart = start + d;
       nextStart = std::max(min, nextStart);
       nextStart = std::min(nextStart, max - size);
       return nextStart;
