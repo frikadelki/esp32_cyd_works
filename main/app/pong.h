@@ -30,15 +30,15 @@ class AutoPongGame {
         evenOdd(false) {}
 
   void step() {
-    AxisScalar ballSpeedX = ballSpeed.x();
-    AxisScalar nextXStart =
+    auto ballSpeedX = ballSpeed.x();
+    const auto nextXStart =
         doo(0, gridSize.width(), ballSize.width(), ballStart.x(), ballSpeedX);
     if (nextXStart == ballStart.x()) {
       ballSpeedX = -ballSpeedX;
     }
 
-    AxisScalar ballSpeedY = ballSpeed.y();
-    AxisScalar nextYStart =
+    auto ballSpeedY = ballSpeed.y();
+    const auto nextYStart =
         doo(0, gridSize.height(), ballSize.height(), ballStart.y(), ballSpeedY);
     if (nextYStart == ballStart.y()) {
       ballSpeedY = -ballSpeedY;
@@ -67,7 +67,7 @@ class AutoPongGame {
     if (max - min < size) {
       return ((max - min) - size) / 2;
     } else {
-      AxisScalar nextStart = start + d;
+      auto nextStart = start + d;
       nextStart = std::max(min, nextStart);
       nextStart = std::min(nextStart, max - size);
       return nextStart;

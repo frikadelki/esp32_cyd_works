@@ -35,33 +35,43 @@ class Scalar {
   }
 };
 
-typedef Scalar<uint16_t> SizeScalar;
+template <typename T>
+class Vec2x {
+  T _x;
+
+  T _y;
+
+ public:
+  Vec2x() : _x(0), _y(0) {}
+
+  Vec2x(T x, T y) : _x(x), _y(y) {}
+
+  T x() const { return _x; }
+
+  T y() const { return _y; }
+
+  T width() const { return _x; }
+
+  T height() const { return _y; }
+
+  Vec2x operator-(const Vec2x& other) const {
+    return Vec2x(_x - other._x, _y - other._y);
+  }
+
+  Vec2x operator/(const T& scalar) const {
+    return Vec2x(_x / scalar, _y / scalar);
+  }
+};
 
 typedef Scalar<int16_t> AxisScalar;
 
-class Vec2 {
-  AxisScalar _x;
-
-  AxisScalar _y;
-
+class Vec2y : public Vec2x<AxisScalar> {
  public:
-  Vec2() : _x(0), _y(0) {}
+  Vec2y() : Vec2x() {}
 
-  Vec2(AxisScalar x, AxisScalar y) : _x(x), _y(y) {}
+  Vec2y(AxisScalar x, AxisScalar y) : Vec2x(x, y) {}
 
-  AxisScalar x() const { return _x; }
-
-  AxisScalar y() const { return _y; }
-
-  AxisScalar width() const { return _x; }
-
-  AxisScalar height() const { return _y; }
-
-  Vec2 operator-(const Vec2& other) const {
-    return Vec2(_x - other._x, _y - other._y);
-  }
-
-  Vec2 operator/(const AxisScalar& scalar) const {
-    return Vec2(_x / scalar, _y / scalar);
-  }
+  Vec2y(const Vec2x<AxisScalar>& other) : Vec2x(other) {}
 };
+
+typedef Vec2y Vec2;
