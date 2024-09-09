@@ -74,7 +74,7 @@ void ballStep(LcdPanel& lcdPanel) {
   ballY += ballDy;
 }
 
-void runPong(LcdPanel& lcd, TouchPanel& touch);
+void runAutoPong(LcdPanel& lcd, TouchPanel& touch);
 
 extern "C" void app_main(void) {
   printChipInfo();
