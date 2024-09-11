@@ -7,12 +7,38 @@
 #include "sprite.h"
 #include "vec2.h"
 
-class AutoPongGame {
-  // TODO:
-  OffsetVec2 gridSize;
+typedef enum {
+  CollisionFailedBInsideA,
+  CollisionNoCollision,
+  CollisionBounce,
+} CollisionType;
 
-  // TODO:
-  OffsetVec2 ballSize;
+class CollisionResult {
+ private:
+  CollisionType type;
+
+  CollisionResult(CollisionType type) : type(type) {}
+
+ public:
+  static CollisionResult failedBInsideA() {
+    return CollisionResult(CollisionFailedBInsideA);
+  }
+
+  static CollisionResult noCollision() {
+    return CollisionResult(CollisionNoCollision);
+  }
+
+  static CollisionResult bounce() { return CollisionResult(CollisionBounce); }
+
+  bool isNoCollision() const { return CollisionNoCollision == type; }
+
+  bool isBounce() const { return CollisionBounce == type; }
+};
+
+class AutoPongGame {
+  SizeVec2 gridSize;
+
+  SizeVec2 ballSize;
 
   OffsetVec2 ballStart;
 
@@ -23,31 +49,47 @@ class AutoPongGame {
   bool evenOdd;
 
  public:
-  AutoPongGame(OffsetVec2 gridSize)
+  AutoPongGame(SizeVec2 gridSize)
       : gridSize(gridSize),
         ballSize(64, 64),
-        ballStart((gridSize - ballSize) / 2),
+        ballStart((sizeToOffsetVec2(gridSize) - sizeToOffsetVec2(ballSize)) /
+                  2),
         ballSpeed(1, 1),
         ballSprite(ballSize.x().v(), ballSize.y().v()),
         evenOdd(false) {}
 
   void step() {
-    auto ballSpeedX = ballSpeed.x();
-    const auto nextXStart =
-        doo(0, gridSize.width(), ballSize.width(), ballStart.x(), ballSpeedX);
-    if (nextXStart == ballStart.x()) {
-      ballSpeedX = -ballSpeedX;
+    bool bounceX = false;
+    bool advanceX = false;
+    const auto leftBounceResult =
+        checkCollision(-1, 0, ballStart.x(), ballSize.width(), ballSpeed.x());
+    const auto rightBounceResult = checkCollision(
+        gridSize.width(), 0, ballStart.x(), ballSize.width(), ballSpeed.x());
+    if (leftBounceResult.isBounce() || rightBounceResult.isBounce()) {
+      bounceX = true;
+    }
+    if (leftBounceResult.isNoCollision() && rightBounceResult.isNoCollision()) {
+      advanceX = true;
     }
 
-    auto ballSpeedY = ballSpeed.y();
-    const auto nextYStart =
-        doo(0, gridSize.height(), ballSize.height(), ballStart.y(), ballSpeedY);
-    if (nextYStart == ballStart.y()) {
-      ballSpeedY = -ballSpeedY;
+    bool bounceY = false;
+    bool advanceY = false;
+    const auto topBounceResult =
+        checkCollision(-1, 0, ballStart.y(), ballSize.height(), ballSpeed.y());
+    const auto bottomBounceResult = checkCollision(
+        gridSize.height(), 0, ballStart.y(), ballSize.height(), ballSpeed.y());
+    if (topBounceResult.isBounce() || bottomBounceResult.isBounce()) {
+      bounceY = true;
+    }
+    if (topBounceResult.isNoCollision() && bottomBounceResult.isNoCollision()) {
+      advanceY = true;
     }
 
-    ballStart = OffsetVec2(nextXStart, nextYStart);
-    ballSpeed = OffsetVec2(ballSpeedX, ballSpeedY);
+    ballStart =
+        OffsetVec2(advanceX ? ballStart.x() + ballSpeed.x() : ballStart.x(),
+                   advanceY ? ballStart.y() + ballSpeed.y() : ballStart.y());
+    ballSpeed = OffsetVec2(bounceX ? -ballSpeed.x() : ballSpeed.x(),
+                           bounceY ? -ballSpeed.y() : ballSpeed.y());
   }
 
   void draw(LcdPanel& lcd) {
@@ -61,18 +103,28 @@ class AutoPongGame {
   }
 
  private:
-  static OffsetScalar doo(OffsetScalar min,
-                          OffsetScalar max,
-                          OffsetScalar size,
-                          OffsetScalar start,
-                          OffsetScalar d) {
-    if (max - min < size) {
-      return ((max - min) - size) / 2;
-    } else {
-      auto nextStart = start + d;
-      nextStart = std::max(min, nextStart);
-      nextStart = std::min(nextStart, max - size);
-      return nextStart;
+  static CollisionResult checkCollision(OffsetScalar aStart,
+                                        SizeScalar aSize,
+                                        OffsetScalar bStart,
+                                        SizeScalar bSize,
+                                        OffsetScalar bd) {
+    const auto aEnd = aStart + aSize;
+    const auto bEnd = bStart + bSize;
+    if (checkInside(aStart, aEnd, bStart) || checkInside(aStart, aEnd, bEnd)) {
+      return CollisionResult::failedBInsideA();
     }
+    const auto nextBStart = bStart + bd;
+    const auto nextBEnd = bEnd + bd;
+    if (checkInside(aStart, aEnd, nextBStart) ||
+        checkInside(aStart, aEnd, nextBEnd)) {
+      return CollisionResult::bounce();
+    }
+    return CollisionResult::noCollision();
+  }
+
+  static bool checkInside(OffsetScalar start,
+                          OffsetScalar end,
+                          OffsetScalar point) {
+    return point >= start && point <= end;
   }
 };

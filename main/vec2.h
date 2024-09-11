@@ -10,7 +10,7 @@ class Scalar {
  public:
   Scalar(T value) : value(value) {}
 
-  T v() { return value; }
+  T v() const { return value; }
 
   Scalar operator-() const { return Scalar(-value); }
 
@@ -22,6 +22,8 @@ class Scalar {
 
   bool operator>(const Scalar& other) const { return value > other.value; }
 
+  bool operator>=(const Scalar& other) const { return value >= other.value; }
+
   Scalar operator+(const Scalar& other) const {
     return Scalar(value + other.value);
   }
@@ -32,6 +34,34 @@ class Scalar {
 
   Scalar operator/(const Scalar& scalar) const {
     return Scalar(value / scalar.value);
+  }
+};
+
+class SizeScalar : public Scalar<uint16_t> {
+ public:
+  SizeScalar() : Scalar(0) {}
+
+  SizeScalar(int16_t value) : Scalar(value) {}
+
+  SizeScalar(const Scalar<uint16_t>& other) : Scalar(other) {}
+};
+
+class OffsetScalar : public Scalar<int16_t> {
+ public:
+  OffsetScalar() : Scalar(0) {}
+
+  OffsetScalar(int16_t value) : Scalar(value) {}
+
+  OffsetScalar(const Scalar<int16_t>& other) : Scalar(other) {}
+
+  OffsetScalar(const SizeScalar& other) : Scalar(other.v()) {}
+
+  OffsetScalar operator+(const OffsetScalar& other) const {
+    return v() + other.v();
+  }
+
+  OffsetScalar operator+(const SizeScalar& size) const {
+    return v() + size.v();
   }
 };
 
@@ -63,7 +93,14 @@ class Vec2x {
   }
 };
 
-typedef Scalar<int16_t> OffsetScalar;
+class SizeVec2 : public Vec2x<SizeScalar> {
+ public:
+  SizeVec2() : Vec2x() {}
+
+  SizeVec2(SizeScalar x, SizeScalar y) : Vec2x(x, y) {}
+
+  SizeVec2(const Vec2x<SizeScalar>& other) : Vec2x(other) {}
+};
 
 class OffsetVec2 : public Vec2x<OffsetScalar> {
  public:
@@ -72,4 +109,12 @@ class OffsetVec2 : public Vec2x<OffsetScalar> {
   OffsetVec2(OffsetScalar x, OffsetScalar y) : Vec2x(x, y) {}
 
   OffsetVec2(const Vec2x<OffsetScalar>& other) : Vec2x(other) {}
+
+  OffsetVec2 operator+(const SizeVec2& size) {
+    return OffsetVec2(x().v() + size.x().v(), y().v() + size.y().v());
+  }
 };
+
+OffsetVec2 sizeToOffsetVec2(SizeVec2 size) {
+  return OffsetVec2(size.x().v(), size.y().v());
+}

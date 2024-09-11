@@ -10,13 +10,17 @@ class Sprite {
   const uint16_t width;
   const uint16_t height;
 
+ private:
   uint32_t bufferSize;
   LcdColor* buffer;
 
+ public:
   Sprite(uint16_t width, uint16_t height) : width(width), height(height) {
     bufferSize = width * height * sizeof(LcdColor);
     buffer = reinterpret_cast<LcdColor*>(malloc(bufferSize));
   }
+
+  ~Sprite() { free(buffer); }
 
   LcdColor* getLine(uint16_t y) { return &buffer[y * width]; }
 
