@@ -114,8 +114,16 @@ class OffsetVec2 : public Vec2x<OffsetScalar> {
     return OffsetVec2(x().v() + other.x().v(), y().v() + other.y().v());
   }
 
+  OffsetVec2 operator-(const OffsetVec2& other) const {
+    return OffsetVec2(x().v() - other.x().v(), y().v() - other.y().v());
+  }
+
   OffsetVec2 operator+(const SizeVec2& size) const {
     return OffsetVec2(x().v() + size.x().v(), y().v() + size.y().v());
+  }
+
+  OffsetVec2 operator-(const SizeVec2& size) const {
+    return OffsetVec2(x().v() - size.x().v(), y().v() - size.y().v());
   }
 };
 
@@ -128,6 +136,12 @@ class Rect1 {
 
  public:
   Rect1(OffsetScalar start, SizeScalar size) : _start(start), _size(size) {}
+
+  OffsetScalar start() const { return _start; }
+
+  SizeScalar size() const { return _size; }
+
+  OffsetScalar end() const { return _start + _size - 1; }
 
   Rect1 operator+(const OffsetScalar& d) const {
     return Rect1(_start + d, _size);
@@ -160,6 +174,8 @@ class Rect2 {
   OffsetVec2 start() const { return _start; }
 
   SizeVec2 size() const { return _size; }
+
+  OffsetVec2 end() const { return _start + _size - SizeVec2(1, 1); }
 
   Rect1 xRect() const { return Rect1(_start.x(), _size.width()); }
 

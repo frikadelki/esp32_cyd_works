@@ -1,6 +1,7 @@
 #pragma once
 
 #include <malloc.h>
+#include <algorithm>
 #include <cstdint>
 
 #include "lcd_color.h"
@@ -30,12 +31,50 @@ class Sprite {
     for (int i = 0; i < pixelsPerBuffer; i++) {
       buffer[i] = color;
     }
+  }
+
+  void drawLineX(const OffsetScalar& y,
+                 const Rect1& xRect,
+                 const LcdColor color) {
+    if (y < 0 || y > OffsetScalar(_size.height())) {
+      return;
+    }
+    for (int16_t x = xRect.start().v();
+         x <= xRect.end().v() && x < _size.width().v(); x++) {
+      if (x >= 0) {
+        getLine(y.v())[x] = color;
+      }
+    }
+  }
+
+  void drawLineY(const OffsetScalar& x,
+                 const Rect1& yRect,
+                 const LcdColor color) {
+    if (x < 0 || x > OffsetScalar(_size.width())) {
+      return;
+    }
+    for (int16_t y = yRect.start().v();
+         y <= yRect.end().v() && y < _size.height().v(); y++) {
+      if (y >= 0) {
+        getLine(y)[x.v()] = color;
+      }
+    }
+  }
+
+  void drawRect(const Rect2& rect, const LcdColor color) {
+    drawLineX(rect.start().y(), rect.xRect(), color);
+    drawLineX(rect.end().y(), rect.xRect(), color);
+    drawLineY(rect.start().x(), rect.yRect(), color);
+    drawLineY(rect.end().x(), rect.yRect(), color);
+  }
+
+  void drawCross(LcdColor color) {
     const auto width = _size.width().v();
     const auto height = _size.height().v();
     for (int x = 0; x < width; x++) {
       for (int y = 0; y < height; y++) {
         if (x == y || x == width - 1 - y) {
-          buffer[y * width + x] = 0;
+          buffer[y * width + x] = color;
         }
       }
     }

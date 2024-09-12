@@ -116,6 +116,10 @@ class AutoPongGame {
     } else {
       ballSprite.fill(lcdColor(31, 31, 0));
     }
+    ballSprite.drawRect(
+        Rect2(OffsetVec2(1, 1), ballSprite.size() - SizeVec2(2, 2)),
+        lcdColor(31, 11, 0));
+    ballSprite.drawCross(0);
     evenOdd = !evenOdd;
     lcd.drawSprite(ballRect.start(), ballSprite);
   }
