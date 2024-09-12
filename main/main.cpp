@@ -88,6 +88,6 @@ void runAutoPong(LcdPanel& lcd, TouchPanel& touch) {
     game.step();
     game.draw(lcd);
     touch.readAndPrintPoint();
-    vTaskDelay(10);
+    vTaskDelay(5);
   }
 }

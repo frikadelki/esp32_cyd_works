@@ -6,34 +6,7 @@
 #include "lcd.h"
 #include "sprite.h"
 #include "vec2.h"
-
-typedef enum {
-  CollisionFailedBInsideA,
-  CollisionNoCollision,
-  CollisionBounce,
-} CollisionType;
-
-class CollisionResult {
- private:
-  CollisionType type;
-
-  CollisionResult(CollisionType type) : type(type) {}
-
- public:
-  static CollisionResult failedBInsideA() {
-    return CollisionResult(CollisionFailedBInsideA);
-  }
-
-  static CollisionResult noCollision() {
-    return CollisionResult(CollisionNoCollision);
-  }
-
-  static CollisionResult bounce() { return CollisionResult(CollisionBounce); }
-
-  bool isNoCollision() const { return CollisionNoCollision == type; }
-
-  bool isBounce() const { return CollisionBounce == type; }
-};
+#include "w_box.h"
 
 const SizeVec2 _ballInitialSize = SizeVec2(64, 64);
 
@@ -63,22 +36,20 @@ class AutoPongGame {
         evenOdd(false) {}
 
   void step() {
+    const auto bordersChecker =
+        BoxBordersCollisionChecker(Rect2(OffsetVec2(0, 0), gridSize));
+    const auto borderCollisionResult =
+        bordersChecker.checkCollision(ballRect, ballSpeed);
+
     bool bounceX = false;
     bool advanceX = false;
     {
-      const auto leftBoundRectX = Rect1(-1, 0);
-      const auto leftBounceResult =
-          checkCollision(leftBoundRectX, ballRect.xRect(), ballSpeed.x());
-
-      const auto rightBoundRectX = Rect1(gridSize.width(), 0);
-      const auto rightBounceResult =
-          checkCollision(rightBoundRectX, ballRect.xRect(), ballSpeed.x());
-
-      if (leftBounceResult.isBounce() || rightBounceResult.isBounce()) {
+      if (borderCollisionResult.left.isBounce() ||
+          borderCollisionResult.right.isBounce()) {
         bounceX = true;
       }
-      if (leftBounceResult.isNoCollision() &&
-          rightBounceResult.isNoCollision()) {
+      if (borderCollisionResult.left.isNoCollision() &&
+          borderCollisionResult.right.isNoCollision()) {
         advanceX = true;
       }
     }
@@ -86,19 +57,12 @@ class AutoPongGame {
     bool bounceY = false;
     bool advanceY = false;
     {
-      const auto topBoundRectY = Rect1(-1, 0);
-      const auto topBounceResult =
-          checkCollision(topBoundRectY, ballRect.yRect(), ballSpeed.y());
-
-      const auto bottomBoundRectY = Rect1(gridSize.height(), 0);
-      const auto bottomBounceResult =
-          checkCollision(bottomBoundRectY, ballRect.yRect(), ballSpeed.y());
-
-      if (topBounceResult.isBounce() || bottomBounceResult.isBounce()) {
+      if (borderCollisionResult.top.isBounce() ||
+          borderCollisionResult.bottom.isBounce()) {
         bounceY = true;
       }
-      if (topBounceResult.isNoCollision() &&
-          bottomBounceResult.isNoCollision()) {
+      if (borderCollisionResult.top.isNoCollision() &&
+          borderCollisionResult.bottom.isNoCollision()) {
         advanceY = true;
       }
     }
@@ -111,30 +75,19 @@ class AutoPongGame {
   }
 
   void draw(LcdPanel& lcd) {
+    /*
     if (evenOdd) {
       ballSprite.fill(lcdColor(0, 31, 31));
     } else {
       ballSprite.fill(lcdColor(31, 31, 0));
     }
+    */
+    ballSprite.fill(0);
     ballSprite.drawRect(
         Rect2(OffsetVec2(1, 1), ballSprite.size() - SizeVec2(2, 2)),
         lcdColor(31, 11, 0));
-    ballSprite.drawCross(0);
+    ballSprite.drawCross(lcdColor(0, 20, 20));
     evenOdd = !evenOdd;
     lcd.drawSprite(ballRect.start(), ballSprite);
-  }
-
- private:
-  static CollisionResult checkCollision(Rect1 aRect,
-                                        Rect1 bRect,
-                                        OffsetScalar bd) {
-    if (aRect.checkOverlap(bRect)) {
-      return CollisionResult::failedBInsideA();
-    }
-    const auto nextBRect = bRect + bd;
-    if (aRect.checkOverlap(nextBRect)) {
-      return CollisionResult::bounce();
-    }
-    return CollisionResult::noCollision();
   }
 };
