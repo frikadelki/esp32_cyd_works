@@ -59,7 +59,7 @@ class AutoPongGame {
         ballRect(_ballInitialStart(gridSize, _ballInitialSize),
                  _ballInitialSize),
         ballSpeed(1, 1),
-        ballSprite(ballRect.size().width().v(), ballRect.size().height().v()),
+        ballSprite(ballRect.size()),
         evenOdd(false) {}
 
   void step() {
@@ -117,8 +117,7 @@ class AutoPongGame {
       ballSprite.fill(lcdColor(31, 31, 0));
     }
     evenOdd = !evenOdd;
-    lcd.drawSprite(ballRect.start().x().v(), ballRect.start().y().v(),
-                   ballSprite);
+    lcd.drawSprite(ballRect.start(), ballSprite);
   }
 
  private:

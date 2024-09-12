@@ -34,46 +34,6 @@ void cycleLed(CydBuiltinLed led, uint32_t timeMs) {
   }
 }
 
-const auto ballColor1 = lcdColor(0, 63, 31);
-const auto ballColor2 = lcdColor(15, 31, 0);
-bool ballColorFlip = false;
-const uint16_t ballSize = 64;
-uint16_t ballX = 0;
-uint16_t ballY = 0;
-int16_t ballDx = 1;
-int16_t ballDy = 1;
-Sprite ballSprite(ballSize, ballSize);
-
-void ballInit(LcdPanel& lcdPanel) {
-  ballX = lcdPanel.getScreenWidth() / 2 - ballSize / 2;
-  ballY = lcdPanel.getScreenHeight() / 2 - ballSize / 2;
-}
-
-void ballDraw(LcdPanel& lcdPanel) {
-  LcdColor ballColor;
-  if (ballColorFlip) {
-    ballColor = ballColor1;
-  } else {
-    ballColor = ballColor2;
-  }
-  ballColorFlip = !ballColorFlip;
-  ballSprite.fill(ballColor);
-  lcdPanel.drawSprite(ballX, ballY, ballSprite);
-}
-
-void ballStep(LcdPanel& lcdPanel) {
-  if ((ballDx < 0 && ballX < -ballDx) ||
-      (ballX + ballSize >= lcdPanel.getScreenWidth())) {
-    ballDx = -ballDx;
-  }
-  if ((ballDy < 0 && ballY < -ballDy) ||
-      (ballY + ballSize >= lcdPanel.getScreenHeight())) {
-    ballDy = -ballDy;
-  }
-  ballX += ballDx;
-  ballY += ballDy;
-}
-
 void runAutoPong(LcdPanel& lcd, TouchPanel& touch);
 
 extern "C" void app_main(void) {

@@ -6,6 +6,7 @@ idf_component_register(
     "sprite.cpp"
     "touch.cpp"
     "utils.cpp"
+    "vec2.cpp"
     "app/pong.cpp"
   INCLUDE_DIRS "."
 )
