@@ -122,6 +122,8 @@ void runAutoPong(LcdPanel& lcd, TouchPanel& touch) {
   const auto gridSize = SizeVec2(lcd.getScreenWidth(), lcd.getScreenHeight());
   AutoPongGame game = AutoPongGame(gridSize);
   printMemoryInfo("After pong init");
+  game.draw(lcd);
+  vTaskDelay(pdMS_TO_TICKS(1000));
   while (true) {
     game.step();
     game.draw(lcd);

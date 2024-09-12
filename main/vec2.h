@@ -110,11 +110,69 @@ class OffsetVec2 : public Vec2x<OffsetScalar> {
 
   OffsetVec2(const Vec2x<OffsetScalar>& other) : Vec2x(other) {}
 
-  OffsetVec2 operator+(const SizeVec2& size) {
+  OffsetVec2 operator+(const OffsetVec2& other) const {
+    return OffsetVec2(x().v() + other.x().v(), y().v() + other.y().v());
+  }
+
+  OffsetVec2 operator+(const SizeVec2& size) const {
     return OffsetVec2(x().v() + size.x().v(), y().v() + size.y().v());
   }
 };
 
-OffsetVec2 sizeToOffsetVec2(SizeVec2 size) {
+OffsetVec2 sizeToOffsetVec2(const SizeVec2& size) {
   return OffsetVec2(size.x().v(), size.y().v());
 }
+
+class Rect1 {
+  OffsetScalar _start;
+
+  SizeScalar _size;
+
+ public:
+  Rect1(OffsetScalar start, SizeScalar size) : _start(start), _size(size) {}
+
+  Rect1 operator+(const OffsetScalar& d) const {
+    return Rect1(_start + d, _size);
+  }
+
+  bool checkOverlap(const Rect1& other) const {
+    const auto thisStart = _start;
+    const auto thisEnd = _start + _size;
+    const auto otherStart = other._start;
+    const auto otherEnd = other._start + other._size;
+    if (otherStart > thisEnd || otherEnd < thisStart) {
+      // no overlap
+      return false;
+    } else {
+      // overlap
+      return true;
+    }
+  }
+};
+
+class Rect2 {
+  OffsetVec2 _start;
+
+  SizeVec2 _size;
+
+ public:
+  Rect2(const OffsetVec2& start, const SizeVec2& size)
+      : _start(start), _size(size) {}
+
+  OffsetVec2 start() const { return _start; }
+
+  SizeVec2 size() const { return _size; }
+
+  Rect1 xRect() const { return Rect1(_start.x(), _size.width()); }
+
+  Rect1 yRect() const { return Rect1(_start.y(), _size.height()); }
+
+  Rect2 operator+(const OffsetVec2& d) const {
+    return Rect2(_start + d, _size);
+  }
+
+  bool checkOverlap(const Rect2& other) const {
+    return xRect().checkOverlap(other.xRect()) ||
+           yRect().checkOverlap(other.yRect());
+  }
+};
