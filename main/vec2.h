@@ -149,9 +149,9 @@ class Rect1 {
 
   bool checkOverlap(const Rect1& other) const {
     const auto thisStart = _start;
-    const auto thisEnd = _start + _size;
+    const auto thisEnd = end();
     const auto otherStart = other._start;
-    const auto otherEnd = other._start + other._size;
+    const auto otherEnd = other.end();
     if (otherStart > thisEnd || otherEnd < thisStart) {
       // no overlap
       return false;

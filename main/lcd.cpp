@@ -178,7 +178,7 @@ void LcdPanel::drawBitmap(uint16_t xStart,
   esp_lcd_panel_draw_bitmap(lcdPanel, xStart, yStart, xEnd, yEnd, colorData);
 }
 
-void LcdPanel::drawSprite(OffsetVec2 offset, Sprite& sprite) {
+void LcdPanel::drawSprite(const OffsetVec2 offset, const Sprite& sprite) {
   uint16_t xStart = std::max<int16_t>(0, offset.x().v());
   uint16_t yStart = std::max<int16_t>(0, offset.y().v());
   xStart = fixXStart(xStart);
@@ -208,13 +208,16 @@ void LcdPanel::drawSprite(OffsetVec2 offset, Sprite& sprite) {
   }
 }
 
-void LcdPanel::fillRect(uint16_t xStart,
-                        uint16_t yStart,
-                        uint16_t xEnd,
-                        uint16_t yEnd,
-                        LcdColor color) {
+void LcdPanel::fillRect(const Rect2& rect, const LcdColor color) {
+  const auto start = rect.start();
+  uint16_t xStart = std::max<int16_t>(0, start.x().v());
+  uint16_t yStart = std::max<int16_t>(0, start.y().v());
   xStart = fixXStart(xStart);
   yStart = fixYStart(yStart);
+
+  const auto end = rect.start() + rect.size();
+  uint16_t xEnd = std::max<int16_t>(0, end.x().v());
+  uint16_t yEnd = std::max<int16_t>(0, end.y().v());
   xEnd = fixXEnd(xStart, xEnd);
   yEnd = fixYEnd(yStart, yEnd);
 
@@ -238,5 +241,7 @@ void LcdPanel::fillRect(uint16_t xStart,
 }
 
 void LcdPanel::clear(LcdColor color) {
-  fillRect(0, 0, getScreenWidth(), getScreenHeight(), color);
+  fillRect(
+      Rect2(OffsetVec2(0, 0), SizeVec2(getScreenWidth(), getScreenHeight())),
+      color);
 }

@@ -14,6 +14,10 @@ class Sprite {
 
   LcdColor* buffer;
 
+  LcdColor* _getLine(uint16_t y) const {
+    return &buffer[y * _size.width().v()];
+  }
+
  public:
   Sprite(const SizeVec2& size) : _size(size) {
     bufferSize = size.width().v() * size.height().v() * sizeof(LcdColor);
@@ -22,9 +26,9 @@ class Sprite {
 
   ~Sprite() { free(buffer); }
 
-  SizeVec2 size() { return _size; }
+  SizeVec2 size() const { return _size; }
 
-  LcdColor* getLine(uint16_t y) { return &buffer[y * _size.width().v()]; }
+  LcdColor const* getLine(uint16_t y) const { return _getLine(y); }
 
   void fill(LcdColor color) {
     const uint32_t pixelsPerBuffer = bufferSize / sizeof(LcdColor);
@@ -42,7 +46,7 @@ class Sprite {
     for (int16_t x = xRect.start().v();
          x <= xRect.end().v() && x < _size.width().v(); x++) {
       if (x >= 0) {
-        getLine(y.v())[x] = color;
+        _getLine(y.v())[x] = color;
       }
     }
   }
@@ -56,7 +60,7 @@ class Sprite {
     for (int16_t y = yRect.start().v();
          y <= yRect.end().v() && y < _size.height().v(); y++) {
       if (y >= 0) {
-        getLine(y)[x.v()] = color;
+        _getLine(y)[x.v()] = color;
       }
     }
   }

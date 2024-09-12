@@ -54,8 +54,8 @@ extern "C" void app_main(void) {
 
   const uint16_t c1 = lcdColor(21, 63, 0);
   const uint16_t c2 = lcdColor(31, 63, 31);
-  lcdPanel.fillRect(10, 10, 250, 110, c1);
-  lcdPanel.fillRect(10, 130, 270, 230, c2);
+  lcdPanel.fillRect(Rect2(OffsetVec2(10, 10), SizeVec2(220, 100)), c1);
+  lcdPanel.fillRect(Rect2(OffsetVec2(10, 130), SizeVec2(250, 100)), c2);
   printMemoryInfo("After 2 fill rects");
   vTaskDelay(pdMS_TO_TICKS(2000));
 
