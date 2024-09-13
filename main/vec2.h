@@ -84,6 +84,10 @@ class Vec2x {
 
   T height() const { return _y; }
 
+  Vec2x operator+(const Vec2x& other) const {
+    return Vec2x(_x - other._x, _y - other._y);
+  }
+
   Vec2x operator-(const Vec2x& other) const {
     return Vec2x(_x - other._x, _y - other._y);
   }
@@ -111,11 +115,11 @@ class OffsetVec2 : public Vec2x<OffsetScalar> {
   OffsetVec2(const Vec2x<OffsetScalar>& other) : Vec2x(other) {}
 
   OffsetVec2 operator+(const OffsetVec2& other) const {
-    return OffsetVec2(x().v() + other.x().v(), y().v() + other.y().v());
+    return OffsetVec2(x() + other.x(), y() + other.y());
   }
 
   OffsetVec2 operator-(const OffsetVec2& other) const {
-    return OffsetVec2(x().v() - other.x().v(), y().v() - other.y().v());
+    return OffsetVec2(x() - other.x(), y() - other.y());
   }
 
   OffsetVec2 operator+(const SizeVec2& size) const {
