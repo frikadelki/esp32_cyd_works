@@ -178,6 +178,10 @@ void LcdPanel::drawBitmap(uint16_t xStart,
   esp_lcd_panel_draw_bitmap(lcdPanel, xStart, yStart, xEnd, yEnd, colorData);
 }
 
+void LcdPanel::drawSpriteX(const OffsetVec2 offset, const Sprite& sprite) {
+
+}
+
 void LcdPanel::drawSprite(const OffsetVec2 offset, const Sprite& sprite) {
   uint16_t xStart = std::max<int16_t>(0, offset.x().v());
   uint16_t yStart = std::max<int16_t>(0, offset.y().v());

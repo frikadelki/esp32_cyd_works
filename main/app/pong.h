@@ -74,6 +74,15 @@ class AutoPongGame {
                            bounceY ? -ballSpeed.y() : ballSpeed.y());
   }
 
+  void drawX(LcdPanel& lcd) {
+    ballSprite.fill(0);
+    ballSprite.drawRect(
+        Rect2(OffsetVec2(1, 1), ballSprite.size() - SizeVec2(2, 2)),
+        lcdColor(31, 11, 0));
+    ballSprite.drawCross(lcdColor(0, 20, 20));
+    lcd.drawSprite(OffsetVec2(-20, -20), ballSprite);
+  }
+
   void draw(LcdPanel& lcd) {
     /*
     if (evenOdd) {

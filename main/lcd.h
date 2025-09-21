@@ -106,6 +106,7 @@ class LcdPanel {
                   uint16_t yEnd,
                   const void* colorData);
 
+  void drawSpriteX(const OffsetVec2 offset, const Sprite& sprite);
   void drawSprite(const OffsetVec2 offset, const Sprite& sprite);
 
   void fillRect(const Rect2& rect, const LcdColor color);
